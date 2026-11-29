@@ -323,15 +323,15 @@ const WaltDemo = () => {
         </div>
 
         <div className="walt-page" ref={pageRef}>
-          {/* The fake tab is where you get Walt: a download button and the steps. */}
+          {/* The fake tab is where you get Walt: a download link and the steps. */}
           <div className="walt-page-copy">
             <h3 className="walt-page-title">Walt Chrome Extension</h3>
-            <div className="walt-download">
-              <a className="walt-download-button" href={DOWNLOAD_HREF} download>
-                Download Walt
+            {version && <p className="walt-download-version">Version {version}</p>}
+            <p className="walt-download">
+              <a className="walt-download-link" href={DOWNLOAD_HREF} download>
+                Download Walt for Chrome
               </a>
-              <span className="walt-download-version">{version ? `Version ${version} · ` : ""}for Chrome</span>
-            </div>
+            </p>
             <p>Then:</p>
             <ol>
               <li>Unzip it. Save the unzipped folder to Applications.</li>

@@ -13,16 +13,16 @@ const Blurb = () => {
         engineer.
       </p>
       <p className="paragraph">
-        I like puzzles and live music. I study French. I live in Brooklyn. I
-        value meaningful projects, creative solutions, and winning as a team.
-        Currently supporting{" "}
+        Brooklyn-based, building products end to end across web and mobile.
+        Using AI to improve how we build and ship, with a soft spot for the
+        old internet. Currently supporting{" "}
         <a className="link" href="https://play.underdogsports.com/vgwg/ybhlkyip">Underdog Rips</a>,
         building fun things on my own time, and adding to a
         collection of useless domains.
       </p>
       <p className="paragraph">
-        JS/Typescript, React, React Native, Expo, NodeJS, Rails, REST/GraphQL,
-        Storybook, testing libraries, etc, etc.
+        JavaScript/TypeScript, React, React Native, Expo, Node.js, Rails,
+        Storybook
       </p>
     </section>
   );

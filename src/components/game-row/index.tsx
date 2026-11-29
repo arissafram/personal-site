@@ -43,7 +43,7 @@ interface GameRowProps {
 
 type Flash = "prev" | "next" | null;
 
-// A short, heavy arrow: the head is most of it, with a stub of a tail.
+// A long, light arrow: a full tail with a small open head.
 const ArrowIcon = ({ right = false }: { right?: boolean }) => (
   <svg
     viewBox="0 0 24 24"
@@ -51,7 +51,7 @@ const ArrowIcon = ({ right = false }: { right?: boolean }) => (
     className="game-row-arrow-icon"
     style={right ? { transform: "scaleX(-1)" } : undefined}
   >
-    <path d="M13 6 7 12l6 6M7 12h10" />
+    <path d="M10.5 7 5.5 12l5 5M5.5 12h13" />
   </svg>
 );
 
