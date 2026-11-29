@@ -17,7 +17,7 @@ const Blurb = () => {
         Using AI to improve how we build and ship. Soft spot for old internet
         aesthetic. Currently supporting{" "}
         <a className="link" href="https://play.underdogsports.com/vgwg/ybhlkyip">Underdog Rips</a>,
-        building mini-games on my own time, and adding to a
+        building fun things on my own time, and adding to a
         collection of useless domains.
       </p>
       <p className="paragraph">
