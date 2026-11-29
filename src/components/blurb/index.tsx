@@ -10,7 +10,7 @@ const Blurb = () => {
         <br />
         product
         <br />
-        engineer
+        engineer.
       </p>
       <p className="paragraph">
         Brooklyn-based, building products end to end across web and mobile.
@@ -22,7 +22,7 @@ const Blurb = () => {
       </p>
       <p className="paragraph">
         JavaScript/TypeScript, React, React Native, Expo, Node.js, Rails,
-        Storybook
+        Storybook.
       </p>
     </section>
   );
