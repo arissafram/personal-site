@@ -153,24 +153,25 @@
   pointer-events: auto;
 }
 
-/* Big enough to read as the way to move between slides. */
+/* The same size as the game squares, so the row reads as one set. */
 .game-row-arrows button {
   align-items: center;
   border: 1px solid currentColor;
+  box-sizing: border-box;
   display: flex;
-  height: 48px;
+  height: 64px;
   justify-content: center;
-  width: 48px;
+  width: 64px;
 }
 
 .game-row-arrow-icon {
   fill: none;
-  height: 24px;
+  height: 36px;
   stroke: currentColor;
   stroke-linecap: square;
   stroke-linejoin: miter;
-  stroke-width: 3;
-  width: 24px;
+  stroke-width: 1.25;
+  width: 36px;
 }
 
 /* Pressed, or just used by a key or swipe: filled with the ink. */
