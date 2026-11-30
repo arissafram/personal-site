@@ -17,10 +17,6 @@ const LINKS = [
     href: "https://www.strava.com/athletes/61215365",
     label: "Strava",
   },
-  {
-    href: "https://www.linkedin.com/posts/underdogfantasy_udlife-activity-7084570560994652160-1eI4?utm_source=share&utm_medium=member_desktop",
-    label: "UD early days",
-  },
 ];
 
 const Links = () => {
