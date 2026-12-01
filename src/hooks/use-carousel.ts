@@ -24,6 +24,8 @@ export const useCarousel = (slugs: string[]) => {
   // shouldn't become current.
   const targetRef = useRef<number | null>(null);
   const targetTimer = useRef(0);
+  // The glide in progress, if any (see `go`).
+  const glide = useRef<{ frame: number; stop: () => void } | null>(null);
   const slugCount = useRef(slugs.length);
   slugCount.current = slugs.length;
   // Release the lock once scrolling has been quiet for a moment (also covers a
@@ -31,6 +33,10 @@ export const useCarousel = (slugs: string[]) => {
   const releaseTargetSoon = useCallback(() => {
     window.clearTimeout(targetTimer.current);
     targetTimer.current = window.setTimeout(() => {
+      // Our own glide is still going (a busy main thread can hold its first
+      // frame back for longer than this timer): the track hasn't moved yet, so
+      // reading it now would send us back to the slide we started from.
+      if (glide.current) return releaseTargetSoon();
       targetRef.current = null;
       const track = trackRef.current;
       // Hidden or mid-layout, the track can measure 0 wide: 0 / 0 isn't a slide.
@@ -44,7 +50,6 @@ export const useCarousel = (slugs: string[]) => {
   // ease-out instead of scrollTo's smooth behavior: Chrome's takes ~870ms for
   // one slide (1.5s to loop back to Home) and barely moves for the first
   // 150ms, which felt like the page lagging behind the click.
-  const glide = useRef<{ frame: number; stop: () => void } | null>(null);
 
   const go = useCallback(
     (i: number) => {
