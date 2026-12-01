@@ -14,7 +14,7 @@ const Blurb = () => {
       </p>
       <p className="paragraph">
         Brooklyn-based, building products end to end across web and mobile.
-        Soft spot for old internet aesthetic and pointless mini-games. Currently supporting{" "}
+        Soft spot for old internet aesthetic and low-res mini-games. Currently supporting{" "}
         <a className="link" href="https://play.underdogsports.com/vgwg/ybhlkyip">Underdog Rips</a>,
         building fun things on my own time, and adding to a
         collection of useless domains.
