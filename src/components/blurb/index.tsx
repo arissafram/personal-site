@@ -15,7 +15,8 @@ const Blurb = () => {
       <p className="paragraph">
         Brooklyn-based, building products end to end across web and mobile.
         Soft spot for old internet aesthetic and lo-res mini-games.
-        <br />
+      </p>
+      <p className="paragraph">
         Currently supporting{" "}
         <a className="link" href="https://play.underdogsports.com/vgwg/ybhlkyip">Underdog Rips</a>,
         building fun things on my own time, and adding to a
