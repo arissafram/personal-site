@@ -19,10 +19,6 @@ const Blurb = () => {
         building fun things on my own time, and adding to a
         collection of useless domains.
       </p>
-      <p className="paragraph">
-        JavaScript/TypeScript, React, React Native, Expo, Node.js, Rails,
-        Storybook.
-      </p>
     </section>
   );
 };
