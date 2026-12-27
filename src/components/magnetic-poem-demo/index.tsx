@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MagneticPoem, type MagneticPoemHandle, type MagneticPoemStatusInfo } from "magnetic-poem";
 import "magnetic-poem/styles";
 
-import { useAfterLoad } from "../../hooks/use-after-load";
 import { useSlideSettle } from "../../hooks/use-slide-settle";
 import { addFillers, knicksWords } from "../../poem-words";
 import { fetchPoem, savePoem } from "./endpoint";
@@ -14,16 +13,14 @@ import "./styles.css";
 // button, the messages beside it (saving, errors, conflicts) and the caption
 // under the board are drawn here from onStatusChange.
 //
-// The poem is fetched when the component mounts, so it mounts in the
-// background once the page has loaded (or as soon as the carousel rests on
-// its slide, if that comes first), like the other games.
+// The poem is fetched when the component mounts, so it mounts the
+// first time the carousel rests on its slide, like the other games.
 const MagneticPoemDemo = () => {
   const ref = useRef<HTMLDivElement>(null);
   const poem = useRef<MagneticPoemHandle>(null);
   const settle = useSlideSettle(ref);
-  const afterLoad = useAfterLoad();
   const [shown, setShown] = useState(false);
-  if ((settle === "here" || afterLoad) && !shown) setShown(true);
+  if (settle === "here" && !shown) setShown(true);
   // Original (the Knicks layout) puts the quote back in order without saving it. The package has no
   // way to move words from outside, so Knicks reloads the poem and this load
   // hands back the Knicks layout instead of the stored one. The package then
