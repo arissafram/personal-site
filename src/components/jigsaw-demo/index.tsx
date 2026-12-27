@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { Puzzle } from "react-jigsaw";
 import "react-jigsaw/styles";
 
-import { useAfterLoad } from "../../hooks/use-after-load";
 import { useSlideSettle } from "../../hooks/use-slide-settle";
 
 import "./styles.css";
@@ -74,15 +73,12 @@ const optionsFor = (size: number, stacked: boolean) => ({
 
 const JigsawDemo = () => {
   const ref = useRef<HTMLDivElement>(null);
-  // The puzzle mounts in the background once the page has loaded (or as soon
-  // as the carousel rests on its slide, if that comes first), so it's already
-  // there on arrival. Until then the finished photo holds the space. Its timer
-  // is held until the carousel comes to rest on the slide, and held again only
-  // once it rests on another one (a drag or a peek doesn't stop the clock).
+  // The puzzle mounts the first time the carousel rests on its slide; until
+  // then the finished photo holds the space. Its timer runs while the slide
+  // is on screen and is held while it's off screen.
   const settle = useSlideSettle(ref);
-  const afterLoad = useAfterLoad();
   const [shown, setShown] = useState(false);
-  if ((settle === "here" || afterLoad) && !shown) setShown(true);
+  if (settle === "here" && !shown) setShown(true);
   const [paused, setPaused] = useState(settle !== "here");
   if (settle === "here" && paused) setPaused(false);
   if (settle === "elsewhere" && !paused) setPaused(true);
