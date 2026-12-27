@@ -1,12 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, type SyntheticEvent } from "react";
 
-import { useAfterLoad } from "../../hooks/use-after-load";
 import { useSlideSettle } from "../../hooks/use-slide-settle";
 
 import "./styles.css";
 
 // Three.js is ~500 kB, so the board loads in its own chunk, and only once the
-// slide has come on screen.
+// slide has been reached.
 const Board = lazy(() => import("./board"));
 
 // Score Four against the computer, in the slide's blue.
@@ -14,16 +13,14 @@ const Board = lazy(() => import("./board"));
 // The package has no pause(), and its render loop runs every frame while it's
 // mounted. But while the slide is off screen the 3D view is hidden: the
 // package then sizes its canvas to 1×1, so each frame draws next to nothing.
-// That makes it cheap to keep around, so the board mounts in the background
-// once the page has loaded and the browser is idle, and is already there when
-// someone arrives. (Coming to rest on the slide before then mounts it at
-// once.) The game, score and camera stay as they were between visits.
+// That makes it cheap to keep around, so the board mounts the first time the
+// carousel rests on its slide and stays. The game, score and camera stay as
+// they were between visits.
 const ScoreFourDemo = () => {
   const ref = useRef<HTMLDivElement>(null);
   const settle = useSlideSettle(ref);
-  const afterLoad = useAfterLoad();
   const [shown, setShown] = useState(false);
-  if ((settle === "here" || afterLoad) && !shown) setShown(true);
+  if (settle === "here" && !shown) setShown(true);
   const [onScreen, setOnScreen] = useState(false);
 
 

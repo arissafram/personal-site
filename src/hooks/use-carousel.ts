@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { setSettledSlide } from "./use-slide-settle";
-
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Drives the horizontal slide track: tracks which slide is on screen, keeps the
- * URL hash in sync (with replaceState), and moves between slides from the
- * arrows, the ← → keys and hash changes. Arrows and keys loop at the ends.
+ * Drives the horizontal slide track. The track's scroll position is the only
+ * truth: `current` is read from it, and every way of moving (the row, arrows,
+ * ← → keys, hash changes) just asks the browser to scroll there. Scroll-snap
+ * does the rest. The URL hash follows `current` (with replaceState). Arrows and
+ * keys loop at the ends.
  */
 export const useCarousel = (slugs: string[]) => {
   const trackRef = useRef<HTMLElement>(null);
@@ -20,36 +20,6 @@ export const useCarousel = (slugs: string[]) => {
   const [current, setCurrent] = useState(indexFromHash);
   const currentRef = useRef(current);
   currentRef.current = current;
-  // While an arrow/key/hash scroll is animating, the slides it passes over
-  // shouldn't become current.
-  const targetRef = useRef<number | null>(null);
-  const targetTimer = useRef(0);
-  // The glide in progress, if any (see `go`).
-  const glide = useRef<{ frame: number; stop: () => void } | null>(null);
-  const slugCount = useRef(slugs.length);
-  slugCount.current = slugs.length;
-  // Release the lock once scrolling has been quiet for a moment (also covers a
-  // scroll the person interrupts), and trust wherever the track ended up.
-  const releaseTargetSoon = useCallback(() => {
-    window.clearTimeout(targetTimer.current);
-    targetTimer.current = window.setTimeout(() => {
-      // Our own glide is still going (a busy main thread can hold its first
-      // frame back for longer than this timer): the track hasn't moved yet, so
-      // reading it now would send us back to the slide we started from.
-      if (glide.current) return releaseTargetSoon();
-      targetRef.current = null;
-      const track = trackRef.current;
-      // Hidden or mid-layout, the track can measure 0 wide: 0 / 0 isn't a slide.
-      if (!track || !track.clientWidth) return;
-      const i = Math.round(track.scrollLeft / track.clientWidth);
-      setCurrent(Math.min(Math.max(i, 0), slugCount.current - 1));
-    }, 200);
-  }, []);
-
-  // The arrows, keys, hash and game row glide the track with our own short
-  // ease-out instead of scrollTo's smooth behavior: Chrome's takes ~870ms for
-  // one slide (1.5s to loop back to Home) and barely moves for the first
-  // 150ms, which felt like the page lagging behind the click.
 
   const go = useCallback(
     (i: number) => {
@@ -57,54 +27,12 @@ export const useCarousel = (slugs: string[]) => {
       if (!track) return;
       const n = slugs.length;
       const target = ((i % n) + n) % n;
-      const smooth = !prefersReducedMotion();
-      targetRef.current = smooth ? target : null;
-      releaseTargetSoon();
-      setCurrent(target);
-      glide.current?.stop();
-      const to = target * track.clientWidth;
-      const from = track.scrollLeft;
-      if (!smooth || Math.abs(to - from) < 1) {
-        track.scrollLeft = to;
-        return;
-      }
-
-      const slides = Math.abs(to - from) / track.clientWidth;
-      const duration = Math.min(420 + 90 * (slides - 1), 700);
-      const start = performance.now();
-      // Snapping would pull each step back to a slide edge.
-      track.style.scrollSnapType = "none";
-      const stop = () => {
-        cancelAnimationFrame(state.frame);
-        track.style.scrollSnapType = "";
-        track.removeEventListener("wheel", onWheel);
-        ["touchstart", "pointerdown"].forEach((e) => track.removeEventListener(e, stop));
-        if (glide.current === state) glide.current = null;
-      };
-      // Only a sideways wheel takes over. A trackpad keeps sending up/down
-      // wheel events for a second after a scroll ends (momentum); stopping on
-      // those left the track partway, and snapping then pulled it back to the
-      // slide it started from.
-      const onWheel = (e: WheelEvent) => {
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop();
-      };
-      const step = (now: number) => {
-        const t = Math.min((now - start) / duration, 1);
-        const eased = 1 - (1 - t) ** 3;
-        track.scrollLeft = from + (to - from) * eased;
-        if (t < 1) state.frame = requestAnimationFrame(step);
-        else {
-          stop();
-          setSettledSlide(target);
-        }
-      };
-      const state = { frame: requestAnimationFrame(step), stop };
-      glide.current = state;
-      // A swipe, sideways wheel or click on the track takes over from the glide.
-      track.addEventListener("wheel", onWheel, { passive: true });
-      ["touchstart", "pointerdown"].forEach((e) => track.addEventListener(e, stop, { passive: true }));
+      track.scrollTo({
+        left: target * track.clientWidth,
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
     },
-    [slugs.length, releaseTargetSoon]
+    [slugs.length]
   );
 
   // Open on the slide named in the hash, before the first paint, with every
@@ -124,7 +52,6 @@ export const useCarousel = (slugs: string[]) => {
     };
     const track = trackRef.current;
     if (track) track.scrollLeft = currentRef.current * track.clientWidth;
-    setSettledSlide(currentRef.current);
     toTop();
     if (document.readyState !== "complete") window.addEventListener("load", toTop, { once: true });
     window.addEventListener("pageshow", onPageShow);
@@ -147,50 +74,25 @@ export const useCarousel = (slugs: string[]) => {
     });
   }, [current]);
 
-  // Follow the scroll position to know which slide is on screen, and tell the
-  // games when the track is moving and which slide it came to rest on.
+  // Follow the scroll position to know which slide is on screen.
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
     let frame = 0;
-    let settleTimer = 0;
-    const settle = () => {
-      window.clearTimeout(settleTimer);
-      if (glide.current) return;
-      const w = track.clientWidth;
-      const i = Math.round(track.scrollLeft / w);
-      // A finger held still between two slides isn't at rest on either.
-      if (Math.abs(track.scrollLeft - i * w) < 2) setSettledSlide(i);
-    };
     const onScroll = () => {
-      // Landing exactly on a slide (the last step of a glide, or a resize)
-      // isn't moving.
-      const w = track.clientWidth;
-      if (Math.abs(track.scrollLeft - Math.round(track.scrollLeft / w) * w) >= 1) setSettledSlide(null);
-      window.clearTimeout(settleTimer);
-      // scrollend isn't in every browser yet; a quiet moment counts too.
-      settleTimer = window.setTimeout(settle, 150);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         if (!track.clientWidth) return;
         const i = Math.round(track.scrollLeft / track.clientWidth);
-        if (targetRef.current !== null) {
-          releaseTargetSoon();
-          if (i !== targetRef.current) return;
-        }
         if (i !== currentRef.current && i >= 0 && i < slugs.length) setCurrent(i);
       });
     };
     track.addEventListener("scroll", onScroll, { passive: true });
-    track.addEventListener("scrollend", settle);
     return () => {
       cancelAnimationFrame(frame);
-      window.clearTimeout(targetTimer.current);
-      window.clearTimeout(settleTimer);
       track.removeEventListener("scroll", onScroll);
-      track.removeEventListener("scrollend", settle);
     };
-  }, [slugs.length, releaseTargetSoon]);
+  }, [slugs.length]);
 
   // Keep the hash in sync without filling up the back button.
   useEffect(() => {
@@ -214,9 +116,14 @@ export const useCarousel = (slugs: string[]) => {
       }
     };
     const onHashChange = () => go(indexFromHash());
+    // Keep the current slide in place when the width changes. (Height-only
+    // resizes, like a phone's toolbar, leave a glide alone.)
+    let width = trackRef.current?.clientWidth ?? 0;
     const onResize = () => {
       const track = trackRef.current;
-      if (track) track.scrollLeft = currentRef.current * track.clientWidth;
+      if (!track || track.clientWidth === width) return;
+      width = track.clientWidth;
+      track.scrollLeft = currentRef.current * width;
     };
     document.addEventListener("keydown", onKey);
     window.addEventListener("hashchange", onHashChange);

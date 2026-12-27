@@ -1,23 +1,20 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { FreeSoloGame } from "free-solo";
 
-import { useAfterLoad } from "../../hooks/use-after-load";
 import { useSlideSettle } from "../../hooks/use-slide-settle";
 
 import "./styles.css";
 
 // Phaser is bundled into free-solo (~1.2 MB), so it loads in its own chunk
-// after the page. The promise is kept, so it's only fetched once.
+// when the slide is first reached. The promise is kept, so it's only fetched once.
 let loading: Promise<typeof import("free-solo")> | null = null;
 const load = () => (loading ??= import("free-solo"));
 
 // Free Solo, running in the slide.
 //
-// It mounts in the background once the page has loaded (or as soon as the
-// carousel rests on its slide, if that comes first), paused: the wall is drawn
-// but nothing runs. It plays once the carousel comes to rest on its slide, and
-// pauses again only once the carousel has come to rest on another one, so a
-// drag or a swipe that snaps back never interrupts a climb.
+// It loads and mounts the first time the carousel rests on its slide, and
+// plays from then. It pauses once its slide is off screen, and resumes when
+// the slide is back.
 //
 // Keys: `keys: "focus"`, so ← → move the carousel until someone clicks or taps
 // the wall. Then the arrow keys climb (the game cancels them, so the carousel
@@ -30,8 +27,9 @@ const FreeSoloDemo = () => {
   const settle = useSlideSettle(boardRef);
   const settleRef = useRef(settle);
   settleRef.current = settle;
-  const afterLoad = useAfterLoad();
-  const wanted = settle === "here" || afterLoad;
+  // Mounts the first time the carousel rests on this slide, and stays.
+  const [wanted, setWanted] = useState(false);
+  if (settle === "here" && !wanted) setWanted(true);
 
   useEffect(() => {
     const board = boardRef.current;

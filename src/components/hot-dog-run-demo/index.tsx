@@ -1,26 +1,27 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { HotDogRunGame } from "hot-dog-run";
 
 import { useSlideSettle } from "../../hooks/use-slide-settle";
 
 import "./styles.css";
 
-// The real game, running in the slide. It starts playing once the carousel has
-// come to rest on its slide, and pauses only once the carousel has come to rest
-// on another one. While the track moves (a drag, a peek, a swipe that snaps
-// back) it carries on as it was, so a run is never cut short by touching the
+// The real game, running in the slide. It loads when the carousel first rests
+// on its slide, plays while the slide is on screen, and pauses when it's off
 // screen. While paused it ignores keys and taps, so Space and ↑ (and taps
 // elsewhere on the page) never reach it. Clicks and taps on the board play.
 const HotDogRunDemo = () => {
   const boardRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<HotDogRunGame | null>(null);
   const settle = useSlideSettle(boardRef);
+  // Loads and mounts the first time the carousel rests on this slide.
+  const [wanted, setWanted] = useState(false);
+  if (settle === "here" && !wanted) setWanted(true);
   const hereRef = useRef(settle === "here");
   hereRef.current = settle === "here";
 
   useEffect(() => {
     const board = boardRef.current;
-    if (!board) return;
+    if (!board || !wanted) return;
     let cancelled = false;
     // Phaser is big, so the game loads in its own chunk after the page.
     import("hot-dog-run").then(({ mount }) => {
@@ -32,7 +33,7 @@ const HotDogRunDemo = () => {
       gameRef.current?.destroy();
       gameRef.current = null;
     };
-  }, []);
+  }, [wanted]);
 
   useEffect(() => {
     if (settle === "here") gameRef.current?.resume();
